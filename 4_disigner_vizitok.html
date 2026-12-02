@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Конструктор визиток</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            display: flex;
+        }
+
+        .panel {
+            background: white;
+            width: 480px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .field-label {
+            font-size: 13px;
+            color: #888;
+            margin-top: 12px;
+        }
+
+        .panel input[type=text] {
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        /* иконки выравнивания */
+        .align-ic {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 6px;
+            border: 1px solid #ccc;
+            background: #f5f5f5;
+            cursor: pointer;
+        }
+        .align-ic span { height: 2px; background: #444; }
+        .align-ic span:nth-child(1) { width: 14px; }
+        .align-ic span:nth-child(2) { width: 9px; }
+        .align-ic span:nth-child(3) { width: 14px; }
+        .align-ic.l span { align-self: flex-start; }
+        .align-ic.c span { align-self: center; }
+        .align-ic.r span { align-self: flex-end; }
+
+        .size-btn {
+            border: 1px solid #ccc;
+            background: #f5f5f5;
+            padding: 5px 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .color-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .active {
+            background: #ddd;
+            outline: 2px solid #333;
+        }
+
+        #addPhone {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #555;
+            margin-top: 6px;
+        }
+
+        .phone-field {
+            display: block;
+            margin-top: 6px;
+        }
+
+        #applyBtn {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .preview {
+            flex: 1;
+            background: #e8e8e8;
+            padding: 60px;
+            box-sizing: border-box;
+        }
+
+        .vcard {
+            background: white;
+            width: 340px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .vcard .org { text-align: center; font-size: 11px; color: #555; margin-bottom: 20px; }
+        .vcard .name { font-weight: bold; margin-bottom: 8px; }
+        .vcard .pos { margin-bottom: 20px; }
+        .vcard .contacts { text-align: center; font-size: 12px; color: #333; line-height: 1.7; }
+    </style>
+</head>
+<body>
+
+    <div class="panel">
+        <h2>Конструктор визиток</h2>
+
+        <div class="field-label">Наименование организации</div>
+        <input type="text" id="org" value="ООО &quot;Ориентир&quot;" style="width:200px">
+
+        <div class="field-label">Фамилия, имя, отчество</div>
+        <div class="row">
+            <input type="text" id="fio" value="Фёдоров Иван Семенович">
+            <div class="align-ic l" data-target="name" data-value="left" onclick="chooseAlign(this)"><span></span><span></span><span></span></div>
+            <div class="align-ic c active" data-target="name" data-value="center" onclick="chooseAlign(this)"><span></span><span></span><span></span></div>
+            <div class="align-ic r" data-target="name" data-value="right" onclick="chooseAlign(this)"><span></span><span></span><span></span></div>
+            <div class="size-btn" data-target="name" data-size="24" onclick="chooseSize(this)">24px</div>
+            <div class="size-btn active" data-target="name" data-size="26" onclick="chooseSize(this)">26px</div>
+            <div class="size-btn" data-target="name" data-size="28" onclick="chooseSize(this)">28px</div>
+        </div>
+        <div class="row">
+            <span class="color-dot active" style="background:#000" data-target="name" data-color="#000000" onclick="chooseColor(this)"></span>
+            <span class="color-dot" style="background:#1e88e5" data-target="name" data-color="#1e88e5" onclick="chooseColor(this)"></span>
+            <span class="color-dot" style="background:#e53935" data-target="name" data-color="#e53935" onclick="chooseColor(this)"></span>
+            <span class="color-dot" style="background:#43a047" data-target="name" data-color="#43a047" onclick="chooseColor(this)"></span>
+            <span class="color-dot" style="background:#fdd835" data-target="name" data-color="#fdd835" onclick="chooseColor(this)"></span>
+            <span class="color-dot" style="background:#d81b60" data-target="name" data-color="#d81b60" onclick="chooseColor(this)"></span>
+        </div>
+
+        <div class="field-label">Должность</div>
+        <div class="row">
+            <input type="text" id="pos" value="Менеджер по развитию">
+            <div class="align-ic l" data-target="pos" data-value="left" onclick="chooseAlign(this)"><span></span><span></span><span></span></div>
+            <div class="align-ic c active" data-target="pos" data-value="center" onclick="chooseAlign(this)"><span></span><span></span><span></span></div>
+            <div class="align-ic r" data-target="pos" data-value="right" onclick="chooseAlign(this)"><span></span><span></span><span></span></div>
+            <div class="size-btn" data-target="pos" data-size="14" onclick="chooseSize(this)">14px</div>
+            <div class="size-btn active" data-target="pos" data-size="16" onclick="chooseSize(this)">16px</div>
+            <div class="size-btn" data-target="pos" data-size="18" onclick="chooseSize(this)">18px</div>
+        </div>
+        <div class="row">
+            <span class="color-dot" style="background:#000" data-target="pos" data-color="#000000" onclick="chooseColor(this)"></span>
+            <span class="color-dot active" style="background:#424242" data-target="pos" data-color="#424242" onclick="chooseColor(this)"></span>
+            <span class="color-dot" style="background:#757575" data-target="pos" data-color="#757575" onclick="chooseColor(this)"></span>
+            <span class="color-dot" style="background:#9e9e9e" data-target="pos" data-color="#9e9e9e" onclick="chooseColor(this)"></span>
+            <span class="color-dot" style="background:#bdbdbd" data-target="pos" data-color="#bdbdbd" onclick="chooseColor(this)"></span>
+            <span class="color-dot" style="background:#e0e0e0" data-target="pos" data-color="#e0e0e0" onclick="chooseColor(this)"></span>
+        </div>
+
+        <div class="field-label">Телефон</div>
+        <div id="phones">
+            <input type="text" class="phone-field" value="8 (999) 123-45-67">
+        </div>
+        <button id="addPhone" onclick="addPhone()">➕ Добавить ещё один телефон</button>
+
+        <div class="field-label">E-mail</div>
+        <div class="row">
+            <input type="text" id="email" value="fedorov.is@orientir.org">
+            <label><input type="checkbox" id="emailShow" checked> Отображать</label>
+        </div>
+
+        <div class="field-label">Адрес</div>
+        <div class="row">
+            <input type="text" id="address" value="Иркутск, Байкальская, 421, оф. 12">
+            <label><input type="checkbox" id="addressShow" checked> Отображать</label>
+        </div>
+
+        <button id="applyBtn" onclick="apply()">Применить</button>
+    </div>
+
+    <div class="preview" id="preview"></div>
+
+    <script>
+        var nameAlign = "center", nameSize = 26, nameColor = "#000000";
+        var posAlign = "center", posSize = 16, posColor = "#424242";
+
+        function clearActive(el) {
+            var sibs = el.parentElement.children;
+            for (var i = 0; i < sibs.length; i++) {
+                sibs[i].classList.remove("active");
+            }
+        }
+
+        function chooseAlign(el) {
+            if (el.dataset.target == "name") nameAlign = el.dataset.value;
+            else posAlign = el.dataset.value;
+            clearActive(el);
+            el.classList.add("active");
+        }
+
+        function chooseSize(el) {
+            if (el.dataset.target == "name") nameSize = el.dataset.size;
+            else posSize = el.dataset.size;
+            clearActive(el);
+            el.classList.add("active");
+        }
+
+        function chooseColor(el) {
+            if (el.dataset.target == "name") nameColor = el.dataset.color;
+            else posColor = el.dataset.color;
+            clearActive(el);
+            el.classList.add("active");
+        }
+
+        function addPhone() {
+            var inp = document.createElement("input");
+            inp.type = "text";
+            inp.className = "phone-field";
+            document.getElementById("phones").appendChild(inp);
+        }
+
+        function apply() {
+            var org = document.getElementById("org").value;
+            var fio = document.getElementById("fio").value;
+            var pos = document.getElementById("pos").value;
+            var email = document.getElementById("email").value;
+            var address = document.getElementById("address").value;
+
+            var phones = document.querySelectorAll(".phone-field");
+            var contacts = "";
+            for (var i = 0; i < phones.length; i++) {
+                if (phones[i].value != "") contacts += phones[i].value + "<br>";
+            }
+            if (document.getElementById("emailShow").checked) contacts += email + "<br>";
+            if (document.getElementById("addressShow").checked) contacts += address;
+
+            var html = "<div class='vcard'>" +
+                "<div class='org'>" + org + "</div>" +
+                "<div class='name' style='text-align:" + nameAlign + ";font-size:" + nameSize + "px;color:" + nameColor + "'>" + fio + "</div>" +
+                "<div class='pos' style='text-align:" + posAlign + ";font-size:" + posSize + "px;color:" + posColor + "'>" + pos + "</div>" +
+                "<div class='contacts'>" + contacts + "</div>" +
+                "</div>";
+
+            document.getElementById("preview").innerHTML = html;
+        }
+    </script>
+
+</body>
+</html>

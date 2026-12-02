@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Список задач</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f2f2f2;
+            padding: 20px;
+        }
+
+        .list-block {
+            background: white;
+            padding: 20px;
+            width: 500px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #addBtn {
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #taskList {
+            list-style: none;
+            padding: 0;
+        }
+
+        #taskList li {
+            padding: 10px;
+        }
+
+        #taskList li.done {
+            background: #f0f0f0;
+        }
+
+        #taskList li.done .text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .text {
+            margin: 0 10px;
+        }
+
+        .prio {
+            color: red;
+        }
+
+        #taskList button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        #card {
+            position: fixed;
+            top: 100px;
+            left: 560px;
+            width: 420px;
+            background: white;
+            padding: 20px;
+            display: none;
+        }
+
+        #taskInput {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0 15px 0;
+        }
+
+        #saveBtn {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            cursor: pointer;
+        }
+
+        #cancelBtn {
+            border: 1px solid #ccc;
+            padding: 10px 25px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="list-block">
+        <div class="top">
+            <h2>Список задач</h2>
+            <button id="addBtn" onclick="openCard()">➕ Добавить</button>
+        </div>
+        <ul id="taskList"></ul>
+    </div>
+
+    <div id="card">
+        <h3>Карточка задачи</h3>
+        <div class="small-label">Задача</div>
+        <input type="text" id="taskInput" placeholder="Описание задачи">
+        <label>
+            <input type="checkbox" id="prioCheck"> Высокий приоритет <span class="prio">⚡</span>
+        </label>
+        <div>
+            <button id="saveBtn" onclick="saveTask()">Сохранить</button>
+            <button id="cancelBtn" onclick="closeCard()">Отменить</button>
+        </div>
+    </div>
+
+    <script>
+        var tasks = [
+            { text: "Задача 1", done: false, priority: true },
+            { text: "Задача 2", done: true, priority: true },
+            { text: "Задача 4", done: false, priority: false },
+            { text: "Задача 8", done: true, priority: false },
+            { text: "Задача 9", done: true, priority: false },
+            { text: "Задача 10", done: false, priority: true }
+        ];
+
+        var editIndex = -1;
+
+        function render() {
+            var list = document.getElementById("taskList");
+            list.innerHTML = "";
+
+            for (var i = 0; i < tasks.length; i++) {
+                var li = document.createElement("li");
+                if (tasks[i].done) {
+                    li.className = "done";
+                }
+
+                var checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = tasks[i].done;
+                checkbox.onchange = (function(idx) {
+                    return function() {
+                        tasks[idx].done = this.checked;
+                        render();
+                    };
+                })(i);
+
+                var prio = document.createElement("span");
+                prio.className = "prio";
+                prio.textContent = tasks[i].priority ? "⚡" : "";
+
+                var span = document.createElement("span");
+                span.className = "text";
+                span.textContent = tasks[i].text;
+
+                var editBtn = document.createElement("button");
+                editBtn.textContent = "✏️";
+                editBtn.onclick = (function(idx) {
+                    return function() {
+                        editIndex = idx;
+                        document.getElementById("taskInput").value = tasks[idx].text;
+                        document.getElementById("prioCheck").checked = tasks[idx].priority;
+                        document.getElementById("card").style.display = "block";
+                    };
+                })(i);
+
+                var delBtn = document.createElement("button");
+                delBtn.textContent = "🗑";
+                delBtn.onclick = (function(idx) {
+                    return function() {
+                        tasks.splice(idx, 1);
+                        render();
+                    };
+                })(i);
+
+                li.appendChild(checkbox);
+                li.appendChild(prio);
+                li.appendChild(span);
+                li.appendChild(editBtn);
+                li.appendChild(delBtn);
+                list.appendChild(li);
+            }
+        }
+
+        function openCard() {
+            editIndex = -1;
+            document.getElementById("taskInput").value = "";
+            document.getElementById("prioCheck").checked = false;
+            document.getElementById("card").style.display = "block";
+        }
+
+        function saveTask() {
+            var input = document.getElementById("taskInput");
+            if (editIndex == -1) {
+                tasks.push({ 
+                    text: input.value, 
+                    done: false, 
+                    priority: document.getElementById("prioCheck").checked 
+                });
+            } else {
+                tasks[editIndex].text = input.value;
+                tasks[editIndex].priority = document.getElementById("prioCheck").checked;
+            }
+            document.getElementById("card").style.display = "none";
+            render();
+        }
+
+        function closeCard() {
+            document.getElementById("card").style.display = "none";
+        }
+
+        render();
+    </script>
+
+</body>
+</html>
