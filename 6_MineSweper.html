@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Сапёр</title>
+<style>
+    body {
+        background: #fff;
+        font-family: Arial;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .info {
+        font-size: 16px;
+        margin-bottom: 10px;
+        display: flex;
+        gap: 30px;
+    }
+
+    .map {
+        --width: 12;
+        display: inline-grid;
+        grid-template-columns: repeat(var(--width, 12), 1fr);
+        background: #999;
+        padding: 1px;
+        grid-gap: 1px;
+    }
+
+    .map--ended .map__cell { cursor: default; }
+
+    .map__cell {
+        background: #ddd;
+        font-size: 10px;
+        line-height: 10px;
+        width: 16px;
+        height: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    /* подсветка при наведении — только на закрытых клетках без флага */
+    .map__cell:not(.map__cell--open):not(.map__cell--flag):hover {
+        background: #bbb;
+    }
+
+    .map__cell--open { background: #fff; cursor: default; }
+
+    .map__cell--mined { background: #e53935; }
+    .map__cell--mined::before { content: '💣'; font-size: 12px; }
+
+    .map__cell--flag  { background: #ffd54f; }
+
+    .map__cell--cursor { outline: 2px solid #1e88e5; outline-offset: -2px; }
+</style>
+</head>
+<body>
+
+<div class="info">
+    <div>⏱ Время: <span id="timer">0</span></div>
+    <div>🚩 Осталось флагов: <span id="flagsLeft">20</span></div>
+</div>
+<div id="map" class="map"></div>
+
+<script>
+    let width = 12, height = 12, minesCount = 20;
+
+    let mapDiv = document.getElementById('map');
+    let flagsLeftSpan = document.getElementById('flagsLeft');
+    let timerSpan = document.getElementById('timer');
+    let cells = [];
+    let mineMap = [];
+    let numberMap = [];
+    let gameStarted = false;
+    let gameStopped = false;
+    let flagsCount = 0;
+
+    let timerId;
+    let currentTime = 0;
+
+    // строим поле
+    for (let y = 0; y < height; y++) {
+        cells[y] = [];
+        for (let x = 0; x < width; x++) {
+            let cell = document.createElement('div');
+            cell.classList.add('map__cell');
+            cell.x = x;
+            cell.y = y;
+            cells[y][x] = cell;
+            mapDiv.appendChild(cell);
+        }
+    }
+
+    // таймер
+    function startTimer() {
+        timerId = setInterval(() => {
+            currentTime++;
+            displayTimer();
+        }, 1000);
+    }
+
+    function stopTimer() {
+        if (timerId) {
+            clearInterval(timerId);
+            timerId = undefined;
+        }
+    }
+
+    function displayTimer() {
+        let timerString = '';
+
+        if (currentTime >= 60) {
+            let minutes = Math.floor(currentTime / 60);
+            let seconds = currentTime - minutes * 60;
+            timerString = minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+        } else {
+            timerString = currentTime;
+        }
+
+        timerSpan.textContent = timerString;
+    }
+
+    function updateFlagsLeft() {
+        flagsLeftSpan.textContent = minesCount - flagsCount;
+    }
+
+    // мины ставятся после первого хода
+    function generateMines(safeX, safeY) {
+        for (let y = 0; y < height; y++) {
+            mineMap[y] = [];
+            numberMap[y] = [];
+            for (let x = 0; x < width; x++) mineMap[y][x] = false;
+        }
+
+        let placed = 0;
+        while (placed < minesCount) {
+            let x = Math.floor(Math.random() * width);
+            let y = Math.floor(Math.random() * height);
+            if (mineMap[y][x]) continue;
+            if (x == safeX && y == safeY) continue;
+            mineMap[y][x] = true;
+            placed++;
+        }
+
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                if (mineMap[y][x]) { numberMap[y][x] = 0; continue; }
+                let count = 0;
+                for (let dy = -1; dy <= 1; dy++) {
+                    for (let dx = -1; dx <= 1; dx++) {
+                        if (!dy && !dx) continue;
+                        let nx = x + dx, ny = y + dy;
+                        if (cells[ny] && cells[ny][nx] && mineMap[ny][nx]) count++;
+                    }
+                }
+                numberMap[y][x] = count;
+            }
+        }
+    }
+
+    function openCell(cell, recursive) {
+        if (cell.classList.contains('map__cell--open')) return;
+        if (cell.classList.contains('map__cell--flag')) return;
+
+        cell.classList.add('map__cell--open');
+
+        if (mineMap[cell.y][cell.x]) {
+            cell.classList.add('map__cell--mined');
+            gameOver();
+        } else if (numberMap[cell.y][cell.x]) {
+            cell.textContent = numberMap[cell.y][cell.x];
+        } else if (recursive) {
+            openNeighbours(cell);
+        }
+    }
+
+    function openNeighbours(cell) {
+        let cx = cell.x, cy = cell.y;
+        for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+                if (!dy && !dx) continue;
+                let x = cx + dx, y = cy + dy;
+                if (cells[y] && cells[y][x]) openCell(cells[y][x], true);
+            }
+        }
+    }
+
+    function showAllMines() {
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                if (mineMap[y][x]) {
+                    cells[y][x].classList.add('map__cell--mined');
+                }
+            }
+        }
+    }
+
+    function gameOver() {
+        stopTimer();
+        showAllMines();
+        setTimeout(() => {
+            alert('You loose');
+            gameStopped = true;
+            mapDiv.classList.add('map--ended');
+        }, 300);
+    }
+
+    function checkWin() {
+        let opened = 0;
+        for (let y = 0; y < height; y++)
+            for (let x = 0; x < width; x++)
+                if (cells[y][x].classList.contains('map__cell--open')) opened++;
+
+        if (opened == width * height - minesCount) {
+            stopTimer();
+            alert('You win');
+            gameStopped = true;
+            mapDiv.classList.add('map--ended');
+        }
+    }
+
+    function tryOpen(cell) {
+        if (gameStopped) return;
+        if (cell.classList.contains('map__cell--open')) return;
+        if (cell.classList.contains('map__cell--flag')) return;
+        if (!gameStarted) {
+            generateMines(cell.x, cell.y);
+            gameStarted = true;
+            startTimer();
+        }
+        openCell(cell, true);
+        checkWin();
+    }
+
+    function toggleFlag(cell) {
+        if (gameStopped) return;
+        if (cell.classList.contains('map__cell--open')) return;
+        if (cell.classList.contains('map__cell--flag')) {
+            cell.classList.remove('map__cell--flag');
+            cell.textContent = '';
+            flagsCount--;
+        } else {
+            cell.classList.add('map__cell--flag');
+            cell.textContent = '🚩';
+            flagsCount++;
+        }
+        updateFlagsLeft();
+    }
+
+    mapDiv.addEventListener('click', e => {
+        if (e.target.classList.contains('map__cell')) tryOpen(e.target);
+    });
+
+    mapDiv.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        if (e.target.classList.contains('map__cell')) toggleFlag(e.target);
+    });
+
+    let curX = 0, curY = 0;
+
+    function moveCursor(dx, dy) {
+        cells[curY][curX].classList.remove('map__cell--cursor');
+        curX = Math.min(width - 1, Math.max(0, curX + dx));
+        curY = Math.min(height - 1, Math.max(0, curY + dy));
+        cells[curY][curX].classList.add('map__cell--cursor');
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key == 'ArrowLeft')  moveCursor(-1, 0);
+        if (e.key == 'ArrowRight') moveCursor(1, 0);
+        if (e.key == 'ArrowUp')    moveCursor(0, -1);
+        if (e.key == 'ArrowDown')  moveCursor(0, 1);
+
+        if (e.key == 'Enter' || e.key == ' ') {
+            e.preventDefault();
+            let cell = cells[curY][curX];
+            if (e.ctrlKey) toggleFlag(cell);
+            else tryOpen(cell);
+        }
+    });
+</script>
+
+</body>
+</html>
